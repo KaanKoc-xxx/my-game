@@ -86,6 +86,28 @@ local function buildEntrance(ctx, exterior, doorsFolder)
 		pad = 2,
 	})
 
+	-- Two warm wall lights beside the store sign and a cold canopy strip over the doors.
+	for _, sx in ipairs({ -14.5, 14.5 }) do
+		local lens = Theme.decor(entrance, "FacadeLight", Vector3.new(0.9, 0.22, 0.3), CFrame.new(sx, 12.6, 41.06), C.LightWarm, M.Neon)
+		Props.attachLight(lens, { class = "PointLight", color = C.LightWarm, brightness = 0.85, range = 22, mode = "steady" })
+	end
+	local canopy = Theme.decor(entrance, "DoorCanopyLight", Vector3.new(15.5, 0.14, 0.4), CFrame.new(0, 11.72, 41.0), C.LightCold, M.Neon)
+	Props.attachLight(canopy, { class = "PointLight", color = C.LightCold, brightness = 1.0, range = 26, mode = "steady" })
+
+	-- Vertical pilasters along the front wall for depth.
+	for _, px in ipairs({ -52, -42, -32, -22, 22, 32, 42, 52 }) do
+		Theme.decor(entrance, "Pilaster", Vector3.new(1.8, 16, 0.3), CFrame.new(px, 8, 41.06), Color3.fromRGB(74, 76, 80), M.Concrete)
+	end
+
+	-- Rooftop AC units on the roof slab.
+	local roofKit = Theme.folder(exterior, "RoofUnits")
+	for _, pos in ipairs({ { -28, 18 }, { 28, 18 }, { 0, -26 } }) do
+		local rx, rz = pos[1], pos[2]
+		Theme.decor(roofKit, "ACBody", Vector3.new(4.2, 1.7, 3.0), CFrame.new(rx, 17.65, rz), C.Metal, M.Metal)
+		Theme.decor(roofKit, "ACFan", Vector3.new(1.5, 2.1, 1.5), CFrame.new(rx, 17.7, rz), C.MetalDark, M.Metal, { shape = Enum.PartType.Cylinder })
+		Theme.decor(roofKit, "ACVent", Vector3.new(2.2, 0.4, 0.2), CFrame.new(rx, 17.2, rz + 1.55), C.PlasticDark, M.Plastic)
+	end
+
 	-- Outside door mat and bollards on the sidewalk.
 	Theme.decor(entrance, "OuterMat", Vector3.new(13, 0.05, 4.5), CFrame.new(0, GY + 0.065, 44.2), Color3.fromRGB(52, 36, 34), M.Fabric)
 	for _, bx in ipairs({ -9.6, -5.4, 5.4, 9.6 }) do
@@ -102,6 +124,11 @@ local function buildEntrance(ctx, exterior, doorsFolder)
 	Theme.decor(corral, "RailA", Vector3.new(6.2, 0.12, 0.12), CFrame.new(-14.5, GY + 2.05, 50.5), C.Metal, M.Metal)
 	Theme.decor(corral, "RailB", Vector3.new(6.2, 0.12, 0.12), CFrame.new(-14.5, GY + 2.05, 55.5), C.Metal, M.Metal)
 	Theme.decor(corral, "RailBack", Vector3.new(0.12, 0.12, 5.0), CFrame.new(-17.5, GY + 2.05, 53), C.Metal, M.Metal)
+	Props.signBoard(corral, "CorralSign", Vector3.new(4.6, 0.9, 0.14), CFrame.new(-14.5, GY + 2.5, 50.5), Enum.NormalId.Back, Enum.NormalId.Front, "RETURN CARTS", {
+		textSize = 26,
+		pixelsPerStud = 50,
+		color = C.SignBoardDark,
+	})
 	Props.shoppingCart(corral, "CorralCart", -14.2, 53, GY, 14)
 
 	-- ===== Automatic sliding doors (the server moves these) =====
@@ -147,12 +174,18 @@ local function buildParkingLot(exterior)
 	-- Two parked cars. The blue-gray one is parked at a strange angle.
 	Furniture.car(lot, "CarBlueGray", -28, 56, GY, Color3.fromRGB(46, 56, 72), 7)
 	Furniture.car(lot, "CarMaroon", 36, 82, GY, Color3.fromRGB(76, 40, 40), 180)
+	Furniture.car(lot, "CarForest", 56, 82, GY, Color3.fromRGB(40, 60, 50), 180)
+
+	-- Crosswalk from the parking row to the sidewalk.
+	for i = 0, 4 do
+		Theme.decor(lot, "CrosswalkStripe", Vector3.new(7, 0.04, 1.1), CFrame.new(0, GY + 0.02, 50 + i * 2.2), C.LineWhite, M.Plastic)
+	end
 
 	-- Lamp posts: two along the drive lane, one near the front boundary.
 	local lamps = {
-		{ x = -56, z = 69, mode = "steady", brightness = 0.95 },
-		{ x = 56, z = 69, mode = "unstable", brightness = 0.9 },
-		{ x = 0, z = 111, mode = "dying", brightness = 0.7 },
+		{ x = -56, z = 69, mode = "steady", brightness = 1.5 },
+		{ x = 56, z = 69, mode = "unstable", brightness = 1.4 },
+		{ x = 0, z = 111, mode = "dying", brightness = 1.15 },
 	}
 	for i, lamp in ipairs(lamps) do
 		local folder = Theme.folder(lot, "LampPost" .. i)
@@ -165,7 +198,7 @@ local function buildParkingLot(exterior)
 			class = "PointLight",
 			color = Color3.fromRGB(236, 214, 168),
 			brightness = lamp.brightness,
-			range = 36,
+			range = 46,
 			mode = lamp.mode,
 		})
 	end
@@ -198,8 +231,8 @@ local function buildLoadingArea(ctx, exterior)
 	Props.attachLight(lens, {
 		class = "PointLight",
 		color = C.LightCold,
-		brightness = 0.85,
-		range = 28,
+		brightness = 1.1,
+		range = 32,
 		mode = "unstable",
 	})
 
