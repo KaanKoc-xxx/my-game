@@ -112,10 +112,10 @@ function Furniture.vendingMachine(parent: Instance, name: string, x: number, z: 
 	local folder = Theme.folder(parent, name)
 	local body = Theme.solid(folder, "Body", Vector3.new(1.8, 6.4, 3.4), CFrame.new(x, floorY + 3.2, z), Color3.fromRGB(26, 44, 78), M.Metal)
 	body.CastShadow = true
-	local panel = Theme.decor(folder, "GlowPanel", Vector3.new(0.08, 3.9, 2.6), CFrame.new(x + 0.93, floorY + 4.0, z - 0.05), Color3.fromRGB(58, 82, 92), M.Plastic)
-	Theme.textOn(panel, Enum.NormalId.Right, "SNACKS\n\nOUT OF ORDER", {
-		textColor = Color3.fromRGB(158, 186, 190),
-		backColor = Color3.fromRGB(40, 58, 66),
+	local panel = Theme.decor(folder, "GlowPanel", Vector3.new(0.08, 3.9, 2.6), CFrame.new(x + 0.93, floorY + 3.5, z - 0.05), Color3.fromRGB(52, 96, 124), M.Plastic)
+	Theme.textOn(panel, Enum.NormalId.Right, "SNACKS\nCOLD DRINKS", {
+		textColor = Color3.fromRGB(206, 232, 236),
+		backColor = Color3.fromRGB(34, 58, 72),
 		textSize = 22,
 		font = Enum.Font.SourceSansBold,
 		pixelsPerStud = 64,
