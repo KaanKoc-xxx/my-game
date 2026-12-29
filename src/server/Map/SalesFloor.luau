@@ -73,29 +73,29 @@ local AISLES = {
 -- Columns at X = -42, -21, 0, 21, 42. Rows at Z = 2, 12, 22, 32.
 local SALES_LIGHTS = {
 	-- Front row (near entrance and checkout)
-	{ x = -42, z = 32, mode = "steady", brightness = 0.8 },
-	{ x = -21, z = 32, mode = "steady", brightness = 0.8 },
-	{ x = 0, z = 32, mode = "unstable", brightness = 0.78 },
-	{ x = 21, z = 32, mode = "steady", brightness = 0.8 },
-	{ x = 42, z = 32, mode = "steady", brightness = 0.8 },
+	{ x = -42, z = 32, mode = "steady", brightness = 1.05 },
+	{ x = -21, z = 32, mode = "steady", brightness = 1.05 },
+	{ x = 0, z = 32, mode = "unstable", brightness = 1.0 },
+	{ x = 21, z = 32, mode = "steady", brightness = 1.05 },
+	{ x = 42, z = 32, mode = "steady", brightness = 1.05 },
 	-- Second row
-	{ x = -42, z = 22, mode = "dead" },
-	{ x = -21, z = 22, mode = "steady", brightness = 0.62 },
-	{ x = 0, z = 22, mode = "steady", brightness = 0.58 },
-	{ x = 21, z = 22, mode = "steady", brightness = 0.62 },
-	{ x = 42, z = 22, mode = "dead" },
+	{ x = -42, z = 22, mode = "steady", brightness = 0.95 },
+	{ x = -21, z = 22, mode = "steady", brightness = 0.95 },
+	{ x = 0, z = 22, mode = "steady", brightness = 0.95 },
+	{ x = 21, z = 22, mode = "steady", brightness = 0.95 },
+	{ x = 42, z = 22, mode = "dying", brightness = 0.85 },
 	-- Third row
-	{ x = -42, z = 12, mode = "dying", brightness = 0.62 },
-	{ x = -21, z = 12, mode = "steady", brightness = 0.62 },
-	{ x = 0, z = 12, mode = "dead" },
-	{ x = 21, z = 12, mode = "unstable", brightness = 0.68 },
+	{ x = -42, z = 12, mode = "dying", brightness = 0.85 },
+	{ x = -21, z = 12, mode = "steady", brightness = 0.95 },
+	{ x = 0, z = 12, mode = "steady", brightness = 0.95 },
+	{ x = 21, z = 12, mode = "unstable", brightness = 0.95 },
 	{ x = 42, z = 12, mode = "dead" },
 	-- Back row (near refrigerators)
-	{ x = -42, z = 2, mode = "steady", brightness = 0.58 },
+	{ x = -42, z = 2, mode = "steady", brightness = 0.9 },
 	{ x = -21, z = 2, mode = "dead" },
-	{ x = 0, z = 2, mode = "steady", brightness = 0.55 },
-	{ x = 21, z = 2, mode = "dead" },
-	{ x = 42, z = 2, mode = "dying", brightness = 0.55 },
+	{ x = 0, z = 2, mode = "steady", brightness = 0.9 },
+	{ x = 21, z = 2, mode = "steady", brightness = 0.9 },
+	{ x = 42, z = 2, mode = "dying", brightness = 0.85 },
 }
 
 local function buildCheckout(ctx)
@@ -103,6 +103,18 @@ local function buildCheckout(ctx)
 	local lanes = { -42, -30, -18, 18, 30, 42 }
 	for i, x in ipairs(lanes) do
 		Props.register(checkout, "Register" .. i, x, 30, i, FY)
+	end
+
+	-- Small impulse snack racks at the customer side of every lane.
+	for i, x in ipairs(lanes) do
+		local rack = Theme.folder(checkout, "ImpulseRack" .. i)
+		Theme.solid(rack, "Stand", Vector3.new(1.0, 2.2, 0.6), CFrame.new(x - 1.9, FY + 1.1, 33.1), C.ShelfDark, M.Metal, { shadow = false })
+		Theme.decor(rack, "Goods", Vector3.new(0.8, 0.85, 0.45), CFrame.new(x - 1.9, FY + 1.95, 33.1), i % 2 == 1 and C.Red or C.Yellow, M.Plastic)
+	end
+
+	-- Stack of shopping baskets next to the lane 5 gap.
+	for i = 0, 2 do
+		Theme.decor(checkout, "BasketStack", Vector3.new(1.8, 0.4, 2.4), CFrame.new(16.2, FY + 0.22 + i * 0.3, 36.2), Color3.fromRGB(146, 44, 40), M.Plastic)
 	end
 
 	Props.hangingSign(checkout, "CheckoutSign", 0, 28, 12, "CHECKOUT", {
@@ -120,8 +132,8 @@ local function buildAisles(ctx)
 		local palette = PALETTES[aisle.key]
 
 		-- Two 12 stud units form one 24 stud run from Z = -5 to Z = 19.
-		Props.shelfUnit(run, "ShelfUnitA", aisle.x, 1, 12, FY, palette, ctx.rng, { fill = 0.78, overstock = (i % 2 == 1) })
-		Props.shelfUnit(run, "ShelfUnitB", aisle.x, 13, 12, FY, palette, ctx.rng, { fill = 0.74 })
+		Props.shelfUnit(run, "ShelfUnitA", aisle.x, 1, 12, FY, palette, ctx.rng, { fill = 0.84, overstock = (i % 2 == 1) })
+		Props.shelfUnit(run, "ShelfUnitB", aisle.x, 13, 12, FY, palette, ctx.rng, { fill = 0.8 })
 
 		Props.hangingSign(run, "AisleSign", aisle.x, 7, 5.6, string.format("AISLE %d\n%s", i, aisle.title), {
 			textSize = 30,
@@ -129,6 +141,13 @@ local function buildAisles(ctx)
 			y = 12.6,
 			height = 1.6,
 		})
+
+		-- Loose promo stock at both ends of the run.
+		for _, endZ in ipairs({ -6.4, 20.6 }) do
+			for k = 1, 3 do
+				Props.box(run, aisle.x + ctx.rng:NextNumber(-0.7, 0.7), FY + (k - 1) * 1.15, endZ + ctx.rng:NextNumber(-0.4, 0.4), 1.5, ctx.rng)
+			end
+		end
 	end
 end
 
@@ -145,6 +164,9 @@ local function buildRefrigeration(ctx)
 		})
 	end
 
+	-- Long cold aisle mat in front of the fridges.
+	Theme.decor(fridges, "ColdAisleMat", Vector3.new(1.1, 0.04, 29), CFrame.new(-55.4, FY + 0.02, 8), Color3.fromRGB(48, 58, 64), M.Fabric)
+
 	-- Big section sign on the wall above the fridges.
 	Props.signBoard(fridges, "DairySectionSign", Vector3.new(0.25, 2.0, 24), CFrame.new(-58.85, 11.0, 8), Enum.NormalId.Right, nil, "DAIRY  ·  CHILLED", {
 		textSize = 46,
@@ -158,6 +180,11 @@ local function buildEntranceDetails(ctx)
 
 	-- Inside door mat.
 	Theme.decor(entrance, "InnerMat", Vector3.new(13, 0.05, 4.5), CFrame.new(0, FY + 0.025, 36.6), Color3.fromRGB(44, 44, 48), M.Fabric)
+
+	-- Checker tile row across the entrance threshold.
+	for i = 0, 5 do
+		Theme.decor(entrance, "ThresholdTile", Vector3.new(2.8, 0.03, 2.4), CFrame.new(-7.0 + i * 2.8, FY + 0.014, 32.8), i % 2 == 0 and C.FloorTileDark or C.Paper, M.Plastic)
+	end
 
 	-- Two shopping carts parked near the entrance.
 	Props.shoppingCart(entrance, "Cart1", 10.4, 35.0, FY, 6)
@@ -175,6 +202,75 @@ local function buildEntranceDetails(ctx)
 
 	-- A lost basket near checkout lane 1.
 	Theme.decor(entrance, "Basket", Vector3.new(1.8, 1.0, 2.6), CFrame.new(-45.2, FY + 0.5, 33.6), Color3.fromRGB(146, 44, 40), M.Plastic)
+
+	-- Green EXIT sign above the doors, on the inside.
+	Props.signBoard(entrance, "ExitSign", Vector3.new(4.2, 1.1, 0.14), CFrame.new(0, 11.0, 38.85), Enum.NormalId.Front, nil, "EXIT", {
+		color = Color3.fromRGB(18, 46, 30),
+		textColor = Color3.fromRGB(120, 240, 150),
+		textSize = 44,
+		pixelsPerStud = 70,
+		pad = 1,
+	})
+
+	-- Promo posters on the inside of the front wall and the east wall.
+	Props.signBoard(entrance, "PosterSale", Vector3.new(5.2, 3.4, 0.16), CFrame.new(-28, 6.2, 38.85), Enum.NormalId.Front, nil, "MEGA SALE\n50% OFF\nSELECTED AISLES", {
+		color = Color3.fromRGB(128, 34, 30),
+		textColor = Color3.fromRGB(240, 228, 204),
+		textSize = 30,
+		pixelsPerStud = 56,
+		pad = 6,
+	})
+	Props.signBoard(entrance, "PosterCrew", Vector3.new(5.2, 3.4, 0.16), CFrame.new(28, 6.2, 38.85), Enum.NormalId.Front, nil, "NIGHT CREW\nSTAY SAFE\nLOCK UP AFTER 03:00", {
+		color = C.SignBoardDark,
+		textColor = Color3.fromRGB(214, 206, 180),
+		textSize = 26,
+		pixelsPerStud = 56,
+		pad = 6,
+	})
+	Props.signBoard(entrance, "PosterFresh", Vector3.new(0.16, 3.6, 5.6), CFrame.new(58.85, 7.4, 16), Enum.NormalId.Left, nil, "FRESH DAILY\nBAKERY  ·  DAIRY", {
+		color = Color3.fromRGB(28, 62, 52),
+		textColor = Color3.fromRGB(230, 222, 198),
+		textSize = 28,
+		pixelsPerStud = 56,
+		pad = 6,
+	})
+end
+
+local function buildStructure(ctx)
+	local structure = Theme.folder(ctx.folders.sales, "StructureDetails")
+
+	-- Roof beams on a grid between the light rows.
+	for _, z in ipairs({ 7, 17, 27, 37 }) do
+		Theme.decor(structure, "BeamX", Vector3.new(118, 0.5, 0.4), CFrame.new(0, 15.55, z), C.Trim, M.Metal)
+	end
+	for _, x in ipairs({ -52, -31.5, -10.5, 10.5, 31.5, 52 }) do
+		Theme.decor(structure, "BeamZ", Vector3.new(0.4, 0.5, 47), CFrame.new(x, 15.55, 15), C.Trim, M.Metal)
+	end
+
+	-- Red sprinkler pipes under the ceiling.
+	Theme.decor(structure, "SprinklerPipeA", Vector3.new(114, 0.18, 0.18), CFrame.new(0, 14.9, 26), Color3.fromRGB(120, 46, 40), M.Metal)
+	Theme.decor(structure, "SprinklerPipeB", Vector3.new(114, 0.14, 0.14), CFrame.new(0, 15.05, 4), Color3.fromRGB(120, 46, 40), M.Metal)
+
+	-- Structural columns from floor to beams, with a base and a hazard stripe.
+	local columns = { { -52, 7 }, { 52, 7 }, { -52, 27 }, { 52, 27 }, { -10.5, 27 }, { 10.5, 27 }, { -31.5, 7 }, { 31.5, 7 } }
+	for _, pos in ipairs(columns) do
+		local cx, cz = pos[1], pos[2]
+		Theme.solid(structure, "Column", Vector3.new(1.3, 15.65, 1.3), CFrame.new(cx, FY + 15.65 / 2, cz), C.InnerWall, M.Concrete)
+		Theme.solid(structure, "ColumnBase", Vector3.new(1.7, 0.5, 1.7), CFrame.new(cx, FY + 0.25, cz), C.Trim, M.Metal, { shadow = false })
+		Theme.decor(structure, "ColumnStripe", Vector3.new(1.34, 1.1, 1.34), CFrame.new(cx, FY + 1.05, cz), C.HazardYellow, M.Plastic)
+	end
+
+	-- Baseboards along the walls of the sales floor.
+	local baseH, baseT = 0.5, 0.28
+	local by = FY + baseH / 2
+	Theme.decor(structure, "BaseWest", Vector3.new(baseT, baseH, 47), CFrame.new(-58.86, by, 15.5), C.Trim, M.Plastic)
+	Theme.decor(structure, "BaseEast", Vector3.new(baseT, baseH, 47), CFrame.new(58.86, by, 15.5), C.Trim, M.Plastic)
+	Theme.decor(structure, "BaseFrontL", Vector3.new(51, baseH, baseT), CFrame.new(-33.5, by, 38.86), C.Trim, M.Plastic)
+	Theme.decor(structure, "BaseFrontR", Vector3.new(51, baseH, baseT), CFrame.new(33.5, by, 38.86), C.Trim, M.Plastic)
+	Theme.decor(structure, "BaseDividerA", Vector3.new(16, baseH, baseT), CFrame.new(-51, by, -8.86), C.Trim, M.Plastic)
+	Theme.decor(structure, "BaseDividerB", Vector3.new(36, baseH, baseT), CFrame.new(-19, by, -8.86), C.Trim, M.Plastic)
+	Theme.decor(structure, "BaseDividerC", Vector3.new(37, baseH, baseT), CFrame.new(23.5, by, -8.86), C.Trim, M.Plastic)
+	Theme.decor(structure, "BaseDividerD", Vector3.new(5, baseH, baseT), CFrame.new(56.5, by, -8.86), C.Trim, M.Plastic)
 end
 
 local function buildLights(ctx)
@@ -186,7 +282,7 @@ local function buildLights(ctx)
 			mode = spec.mode,
 			lit = spec.mode ~= "dead",
 			brightness = spec.brightness,
-			range = 26,
+			range = 30,
 			color = C.LightOn,
 		})
 	end
@@ -197,6 +293,7 @@ function SalesFloor.build(ctx)
 	buildAisles(ctx)
 	buildRefrigeration(ctx)
 	buildEntranceDetails(ctx)
+	buildStructure(ctx)
 	buildLights(ctx)
 end
 
