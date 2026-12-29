@@ -28,7 +28,7 @@ local function applyState(state: any)
 	if typeof(state) ~= "table" then
 		return
 	end
-	StatusGui.apply(state)
+	StatusGui.update(state)
 end
 
 GameStateChanged.OnClientEvent:Connect(applyState)
