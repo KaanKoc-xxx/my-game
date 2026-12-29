@@ -15,7 +15,8 @@
 
 local Workspace = game:GetService("Workspace")
 
-local Map = script:WaitForChild("Map")
+-- MapBuilder is a ModuleScript inside the Server script. The Map folder is its sibling.
+local Map = script.Parent:WaitForChild("Map")
 local Theme = require(Map.Theme)
 local Shell = require(Map.Shell)
 local SalesFloor = require(Map.SalesFloor)

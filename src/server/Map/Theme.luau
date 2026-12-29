@@ -120,6 +120,9 @@ function Theme.part(parent: Instance, name: string, size: Vector3, cf: CFrame, c
 	part.Material = opts.material or material or Theme.Materials.Plastic
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
+	if opts.shape then
+		part.Shape = opts.shape
+	end
 	applyShape(part, size, cf, opts.shape, opts.axis)
 
 	if opts.decor then
