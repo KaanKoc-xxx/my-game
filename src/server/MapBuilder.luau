@@ -111,6 +111,28 @@ local function fixGlassPanes(root: Instance)
 	end
 end
 
+-- Reshapes the entrance door frame on an older saved map so its faces do not
+-- sit on the same planes as the wall (this caused flickering posts).
+local function fixEntranceFrame(root: Instance)
+	local exterior = root:FindFirstChild("Exterior")
+	local entrance = exterior and exterior:FindFirstChild("Entrance")
+	if not entrance then
+		return
+	end
+	local fixes = {
+		FrameLeft = { size = Vector3.new(0.6, 11.8, 2.2), cf = CFrame.new(-8.3, 5.9, 40) },
+		FrameRight = { size = Vector3.new(0.6, 11.8, 2.2), cf = CFrame.new(8.3, 5.9, 40) },
+		FrameLintel = { size = Vector3.new(17.2, 0.4, 2.2), cf = CFrame.new(0, 12.0, 40) },
+	}
+	for name, fix in pairs(fixes) do
+		local part = entrance:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			part.Size = fix.size
+			part.CFrame = fix.cf
+		end
+	end
+end
+
 -- Finds the sliding door panels inside an existing saved map.
 local function findDoorHandles(root: Instance)
 	local doors = root:FindFirstChild("Doors")
@@ -138,6 +160,7 @@ function MapBuilder.build()
 	if existing and existing:IsA("Folder") and countParts(existing) > 100 then
 		removeDuplicateMaps(existing)
 		fixGlassPanes(existing)
+		fixEntranceFrame(existing)
 		local handles = findDoorHandles(existing)
 		if handles then
 			Exterior.startDoors(handles)
