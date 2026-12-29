@@ -99,13 +99,23 @@ local function removeDuplicateMaps(keep: Instance)
 end
 
 -- Glass material in Roblox smears the screen when the camera is close to it.
--- Transparent panes become clear plastic instead, so they never glitch.
+-- Transparent panes become clear plastic with 0.9 transparency (almost see-through),
+-- so they never glitch and they do not put a white veil over the view.
+local PANE_NAMES = {
+	SlidingDoorLeft = true,
+	SlidingDoorRight = true,
+	GlassDoor = true,
+	OfficeWindowGlass = true,
+}
 local function fixGlassPanes(root: Instance)
 	for _, d in ipairs(root:GetDescendants()) do
-		if d:IsA("BasePart") and d.Material == Enum.Material.Glass and (d.Transparency or 0) > 0.01 then
-			d.Material = Enum.Material.SmoothPlastic
-			if (d.Transparency or 0) < 0.55 then
-				d.Transparency = 0.55
+		if d:IsA("BasePart") and (d.Transparency or 0) > 0.01 then
+			local isGlass = d.Material == Enum.Material.Glass or PANE_NAMES[d.Name] == true
+			if isGlass then
+				d.Material = Enum.Material.SmoothPlastic
+				if (d.Transparency or 0) < 0.9 then
+					d.Transparency = 0.9
+				end
 			end
 		end
 	end
