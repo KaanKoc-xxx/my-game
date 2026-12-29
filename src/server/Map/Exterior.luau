@@ -78,7 +78,7 @@ local function buildEntrance(ctx, exterior, doorsFolder)
 		textColor = Color3.fromRGB(232, 226, 200),
 		pad = 2,
 	})
-	Props.signBoard(entrance, "StoreSignSub", Vector3.new(20, 1.1, 35 / 100), CFrame.new(0, 12.95, 41.3), Enum.NormalId.Back, nil, "SUPERMARKET  ·  OPEN 24 HOURS", {
+	Props.signBoard(entrance, "StoreSignSub", Vector3.new(20, 1.1, 0.35), CFrame.new(0, 12.95, 41.3), Enum.NormalId.Back, nil, "SUPERMARKET  ·  OPEN 24 HOURS", {
 		textSize = 38,
 		pixelsPerStud = 46,
 		color = C.SignBoardDark,
