@@ -138,14 +138,15 @@ local function buildEntrance(ctx, exterior, doorsFolder)
 	local rightClosed = CFrame.new(4, doorY, DOOR_FRONT_Z)
 	local slide = 8.05
 
-	local leftPanel = Theme.part(doorsFolder, "SlidingDoorLeft", Vector3.new(8.0, doorHeight, 0.22), leftClosed, C.DoorGlass, M.Glass, {
-		transparency = 0.42,
+	-- Clear plastic, not Glass material: Glass smears the screen when the camera is near it.
+	local leftPanel = Theme.part(doorsFolder, "SlidingDoorLeft", Vector3.new(8.0, doorHeight, 0.22), leftClosed, C.DoorGlass, M.Plastic, {
+		transparency = 0.55,
 		reflectance = 0.08,
 		collide = true,
 		shadow = false,
 	})
-	local rightPanel = Theme.part(doorsFolder, "SlidingDoorRight", Vector3.new(8.0, doorHeight, 0.22), rightClosed, C.DoorGlass, M.Glass, {
-		transparency = 0.42,
+	local rightPanel = Theme.part(doorsFolder, "SlidingDoorRight", Vector3.new(8.0, doorHeight, 0.22), rightClosed, C.DoorGlass, M.Plastic, {
+		transparency = 0.55,
 		reflectance = 0.08,
 		collide = true,
 		shadow = false,
