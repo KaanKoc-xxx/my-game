@@ -63,6 +63,9 @@ Theme.Colors = {
 
 	-- Surfaces
 	FloorTile = Color3.fromRGB(146, 147, 139),
+	FloorTileDark = Color3.fromRGB(114, 115, 108),
+	PriceRail = Color3.fromRGB(190, 188, 172),
+	HazardYellow = Color3.fromRGB(184, 152, 44),
 	BackFloor = Color3.fromRGB(108, 108, 104),
 	Road = Color3.fromRGB(42, 43, 46),
 }
