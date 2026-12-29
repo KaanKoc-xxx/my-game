@@ -71,10 +71,10 @@ local function buildStorage(ctx, fixtures)
 		Props.box(storage, -30.5 + rng:NextNumber(-1.5, 1.5) + (i % 2) * 2.2, FY + 0.3 * (i % 2), -30 + i * 1.9 + rng:NextNumber(-0.5, 0.5), rng:NextNumber(1.3, 1.8), rng)
 	end
 
-	-- Three brighter lights: one unstable near the bay, two steady fill lights.
-	Props.fluorescent(fixtures, "StorageLightA", -38, -26, { rotY = 90, length = 4.6, mode = "unstable", brightness = 0.85, range = 30, color = C.LightCold })
-	Props.fluorescent(fixtures, "StorageLightB", -50, -18, { rotY = 90, length = 3.6, mode = "steady", brightness = 0.75, range = 28, color = C.LightCold })
-	Props.fluorescent(fixtures, "StorageLightC", -30, -35, { rotY = 90, length = 4.6, mode = "dying", brightness = 0.8, range = 28, color = C.LightCold })
+	-- Three matching cold lights; the bay light is the only one with a soft flicker.
+	Props.fluorescent(fixtures, "StorageLightA", -38, -26, { rotY = 90, length = 4.6, mode = "unstable", brightness = 0.9, range = 30, color = C.LightCold })
+	Props.fluorescent(fixtures, "StorageLightB", -50, -18, { rotY = 90, length = 3.6, mode = "steady", brightness = 0.85, range = 28, color = C.LightCold })
+	Props.fluorescent(fixtures, "StorageLightC", -30, -35, { rotY = 90, length = 4.6, mode = "steady", brightness = 0.85, range = 28, color = C.LightCold })
 end
 
 local function buildBreakRoom(ctx, fixtures)
@@ -103,7 +103,7 @@ local function buildBreakRoom(ctx, fixtures)
 	Theme.decor(counter, "MicrowaveDoor", Vector3.new(0.06, 0.66, 1.05), CFrame.new(1.38, counterTop + 0.46, -35.38), Color3.fromRGB(28, 32, 36), M.Plastic)
 	Theme.decor(counter, "CoffeeMaker", Vector3.new(0.8, 1.1, 0.9), CFrame.new(2.1, counterTop + 0.55, -31.2), C.PlasticDark, M.Plastic)
 
-	-- Vending machine on the west wall, out of order.
+	-- Vending machine on the west wall.
 	Furniture.vendingMachine(br, "VendingMachine", -18.05, -24, FY)
 
 	-- Notice board on the east wall. Environmental storytelling.
@@ -148,8 +148,8 @@ local function buildBreakRoom(ctx, fixtures)
 	})
 
 	-- Two warm lights: the main fixture and a smaller one over the kitchenette.
-	Props.fluorescent(fixtures, "BreakRoomLight", -10, -29, { rotY = 90, length = 4.0, mode = "dying", brightness = 0.9, range = 26, color = C.LightWarm })
-	Props.fluorescent(fixtures, "BreakRoomLightB", -3, -33, { rotY = 0, length = 2.6, mode = "steady", brightness = 0.8, range = 20, color = C.LightWarm })
+	Props.fluorescent(fixtures, "BreakRoomLight", -10, -29, { rotY = 90, length = 4.0, mode = "steady", brightness = 0.9, range = 26, color = C.LightWarm })
+	Props.fluorescent(fixtures, "BreakRoomLightB", -3, -33, { rotY = 0, length = 2.6, mode = "steady", brightness = 0.85, range = 20, color = C.LightWarm })
 end
 
 local function buildSecurity(ctx, fixtures)
@@ -193,7 +193,7 @@ local function buildSecurity(ctx, fixtures)
 		color = C.SignBoardDark,
 	})
 
-	Props.fluorescent(fixtures, "SecurityLight", 14, -31, { rotY = 90, length = 3.6, mode = "unstable", brightness = 0.85, range = 26, color = C.LightCold })
+	Props.fluorescent(fixtures, "SecurityLight", 14, -31, { rotY = 90, length = 3.6, mode = "steady", brightness = 0.9, range = 28, color = C.LightCold })
 end
 
 local function buildOffice(ctx, fixtures)
@@ -317,11 +317,11 @@ local function buildCorridors(ctx, fixtures)
 	Theme.decor(mop, "Wringer", Vector3.new(0.5, 0.7, 0.8), CFrame.new(-14.5, FY + 1.45, -11.9), C.ShelfDark, M.Plastic)
 	Theme.decor(mop, "Handle", Vector3.new(0.1, 2.6, 0.1), CFrame.new(-14.2, FY + 2.3, -11.75), C.Wood, M.Wood)
 
-	-- Lights: one dying in H, two steady fill lights, one unstable in V.
-	Props.fluorescent(fixtures, "CorridorH_LightA", -8, -14, { rotY = 90, length = 3.2, mode = "dying", brightness = 0.85, range = 24, color = C.LightCold })
-	Props.fluorescent(fixtures, "CorridorH_LightB", 16, -14, { rotY = 90, length = 3.2, mode = "steady", brightness = 0.7, range = 24, color = C.LightCold })
-	Props.fluorescent(fixtures, "CorridorH_LightC", -15.5, -14, { rotY = 90, length = 2.4, mode = "steady", brightness = 0.65, range = 18, color = C.LightCold })
-	Props.fluorescent(fixtures, "CorridorV_Light", 28, -31, { length = 3.6, mode = "unstable", brightness = 0.8, range = 26, color = C.LightCold })
+	-- Four matching steady corridor lights.
+	Props.fluorescent(fixtures, "CorridorH_LightA", -8, -14, { rotY = 90, length = 3.2, mode = "steady", brightness = 0.85, range = 24, color = C.LightCold })
+	Props.fluorescent(fixtures, "CorridorH_LightB", 16, -14, { rotY = 90, length = 3.2, mode = "steady", brightness = 0.85, range = 24, color = C.LightCold })
+	Props.fluorescent(fixtures, "CorridorH_LightC", -15.5, -14, { rotY = 90, length = 2.4, mode = "steady", brightness = 0.8, range = 18, color = C.LightCold })
+	Props.fluorescent(fixtures, "CorridorV_Light", 28, -31, { length = 3.6, mode = "steady", brightness = 0.85, range = 26, color = C.LightCold })
 end
 
 function BackRooms.build(ctx)
