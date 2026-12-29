@@ -351,10 +351,10 @@ function Props.fridgeUnit(parent: Instance, name: string, xBack: number, zCenter
 	-- Inner back liner gives a bright cold interior.
 	Theme.decor(folder, "Liner", Vector3.new(0.06, 7.1, length - 0.5), CFrame.new(xBack + 0.23, floorY + 4.1, zCenter), Color3.fromRGB(176, 190, 192), M.Plastic)
 
-	-- Glass door and handle.
+	-- Glass door and handle. Clear plastic, not Glass material: Glass smears the screen when the camera is near it.
 	local frontX = xBack + depth - 0.08
-	local door = Theme.part(folder, "GlassDoor", Vector3.new(0.1, 7.1, length - 0.3), CFrame.new(frontX, floorY + 4.1, zCenter), C.DoorGlass, M.Glass, {
-		transparency = 0.45,
+	local door = Theme.part(folder, "GlassDoor", Vector3.new(0.1, 7.1, length - 0.3), CFrame.new(frontX, floorY + 4.1, zCenter), C.DoorGlass, M.Plastic, {
+		transparency = 0.55,
 		reflectance = 0.08,
 		collide = true,
 		shadow = false,
