@@ -15,6 +15,10 @@ Remotes.clientInit()
 local StatusGui = require(script:WaitForChild("StatusGui"))
 StatusGui.init()
 
+-- Cosmetic flicker for the supermarket lights. Runs on this client only.
+local LightFlicker = require(script:WaitForChild("LightFlicker"))
+LightFlicker.start()
+
 local GameStateChanged = Remotes.get("GameStateChanged")
 local GetGameState = Remotes.get("GetGameState")
 local ClientReady = Remotes.get("ClientReady")
@@ -24,7 +28,7 @@ local function applyState(state: any)
 	if typeof(state) ~= "table" then
 		return
 	end
-	StatusGui.update(state)
+	StatusGui.apply(state)
 end
 
 GameStateChanged.OnClientEvent:Connect(applyState)
