@@ -103,8 +103,11 @@ function Props.fluorescent(parent: Instance, name: string, x: number, z: number,
 	local lit = opts.lit ~= false and opts.mode ~= "dead"
 	local color = opts.color or C.LightOn
 
-	-- Housing: long side along Z before rotation.
+	-- Housing: long side along Z before rotation, with an end cap on each end.
 	Theme.decor(parent, name .. "_Housing", Vector3.new(width, 0.16, length), rot * CFrame.new(0, 0.1, 0), C.LightHousing, M.Metal)
+	for _, ez in ipairs({ -1, 1 }) do
+		Theme.decor(parent, name .. "_Cap", Vector3.new(width + 0.06, 0.22, 0.12), rot * CFrame.new(0, 0.1, ez * (length / 2 - 0.04)), C.LightHousing, M.Metal)
+	end
 
 	local tubeColor = (lit and color) or C.LightOff
 	local tube = Theme.decor(parent, name .. "_Tube", Vector3.new(width * 0.62, 0.12, length * 0.86), rot * CFrame.new(0, 0, 0), tubeColor, lit and M.Neon or M.Plastic)
@@ -155,15 +158,16 @@ end
 	A double-sided supermarket gondola shelf run, length along Z.
 	centerX, centerZ: middle of the unit. length: studs along Z.
 	palette: { colors = { Color3, ... }, kinds = { "box", "can", ... } }
-	opts: fill (0..1 chance a slot has a product, default 0.78), overstock (boxes on top)
-	Returns the shelf board top heights relative to the floor for reuse.
+	opts: fill (0..1 chance a slot has a product, default 0.9), overstock (boxes on top)
+	Returns the folder.
 ]]
 function Props.shelfUnit(parent: Instance, name: string, centerX: number, centerZ: number, length: number, floorY: number, palette: any, rng: Random, opts: any?): Folder
 	opts = opts or {}
 	local folder = Theme.folder(parent, name)
-	local depth = 3
+	-- Depth 2.6 keeps a 7.4 stud clear aisle between neighbouring shelf runs.
+	local depth = 2.6
 	local height = 7.2
-	local boardWidth = 1.3
+	local boardWidth = 1.15
 
 	-- Base plinth and back panel fill the gap between both sides.
 	Theme.solid(folder, "Plinth", Vector3.new(depth, 0.8, length), CFrame.new(centerX, floorY + 0.4, centerZ), C.ShelfDark, M.Plastic)
@@ -178,32 +182,54 @@ function Props.shelfUnit(parent: Instance, name: string, centerX: number, center
 
 	-- Shelf boards on each side.
 	local boardYs = { 2.0, 3.75, 5.5 }
-	local boardXs = { -0.78, 0.78 }
+	local boardXs = { -0.66, 0.66 }
 	for _, dx in ipairs(boardXs) do
 		local facing = dx > 0 and 1 or -1
 		for _, by in ipairs(boardYs) do
 			Theme.decor(folder, "ShelfBoard", Vector3.new(boardWidth, 0.12, length - 0.3), CFrame.new(centerX + dx, floorY + by, centerZ), C.ShelfMetal, M.Metal)
 			-- Price tag rail along the outer lip of each board.
-			Theme.decor(folder, "PriceRail", Vector3.new(0.07, 0.16, length - 0.5), CFrame.new(centerX + dx + facing * 0.67, floorY + by - 0.03, centerZ), C.PriceRail, M.Plastic)
+			Theme.decor(folder, "PriceRail", Vector3.new(0.07, 0.16, length - 0.5), CFrame.new(centerX + dx + facing * 0.56, floorY + by - 0.03, centerZ), C.PriceRail, M.Plastic)
+			-- Two price labels clipped to each rail (one in five is a yellow sale tag).
+			for k = 0, 1 do
+				local tagZ = centerZ + (k == 0 and -length * 0.24 or length * 0.24) + rng:NextNumber(-0.3, 0.3)
+				local tagColor = rng:NextNumber() < 0.2 and C.Yellow or C.Paper
+				Theme.decor(folder, "PriceLabel", Vector3.new(0.035, 0.15, 0.34), CFrame.new(centerX + dx + facing * 0.615, floorY + by - 0.02, tagZ), tagColor, M.Plastic)
+			end
 		end
 	end
 
-	-- Products in 4 slots along Z on every board, both sides.
-	local slots = { -4.5, -1.5, 1.5, 4.5 }
-	if length < 10 then
+	-- Products in slots along Z on every board, both sides. Products are
+	-- grouped in short facings of the same item so shelves look stocked.
+	local slots
+	if length >= 10 then
+		slots = { -4.4, -2.2, 0, 2.2, 4.4 }
+	else
 		slots = { -length * 0.36, -length * 0.12, length * 0.12, length * 0.36 }
 	end
-	local fill = opts.fill or 0.78
+	local fill = opts.fill or 0.9
 
 	local products = Theme.folder(folder, "Products")
 	for _, dx in ipairs(boardXs) do
 		local facing = dx > 0 and 1 or -1
 		for _, by in ipairs(boardYs) do
 			local boardTop = floorY + by + 0.06
+			local curKind = nil
+			local curColor = nil
 			for _, sz in ipairs(slots) do
 				if rng:NextNumber() <= fill then
-					Props.product(products, centerX + dx + facing * 0.05, boardTop, centerZ + sz + rng:NextNumber(-0.15, 0.15), palette, rng)
+					-- 55% chance to repeat the last item, so products face in pairs or triples.
+					if curKind == nil or rng:NextNumber() > 0.55 then
+						curKind = palette.kinds[rng:NextInteger(1, #palette.kinds)]
+						curColor = palette.colors[rng:NextInteger(1, #palette.colors)]
+					end
+					Props.product(products, centerX + dx + facing * 0.04, boardTop, centerZ + sz + rng:NextNumber(-0.08, 0.08), curKind, curColor, facing, rng)
+				else
+					curKind = nil
 				end
+			end
+			-- Occasional yellow shelf-talker sale card on the rail.
+			if rng:NextNumber() < 0.45 then
+				Theme.decor(folder, "ShelfTalker", Vector3.new(0.05, 0.55, 0.8), CFrame.new(centerX + dx + facing * 0.72, floorY + by - 0.38, centerZ + rng:NextNumber(-length * 0.3, length * 0.3)), C.Yellow, M.Plastic)
 			end
 		end
 	end
@@ -212,7 +238,7 @@ function Props.shelfUnit(parent: Instance, name: string, centerX: number, center
 	if opts.overstock then
 		local top = floorY + height + 0.15
 		for _, sz in ipairs({ -length * 0.25, length * 0.22 }) do
-			Props.box(products, centerX + rng:NextNumber(-0.4, 0.4), top, centerZ + sz + rng:NextNumber(-0.3, 0.3), rng:NextNumber(1.4, 1.9), rng, 0)
+			Props.box(products, centerX + rng:NextNumber(-0.4, 0.4), top, centerZ + sz + rng:NextNumber(-0.3, 0.3), rng:NextNumber(1.4, 1.9), rng)
 		end
 	end
 
@@ -228,24 +254,77 @@ function Props.box(parent: Instance, x: number, bottomY: number, z: number, size
 	return Theme.decor(parent, "Box", Vector3.new(sx, h, sz), CFrame.new(x, bottomY + h / 2, z), color, M.Plastic)
 end
 
--- One product sitting on a shelf. bottomY is the top of the board.
-function Props.product(parent: Instance, x: number, bottomY: number, z: number, palette: any, rng: Random): Part
-	local color = palette.colors[rng:NextInteger(1, #palette.colors)]
-	local kind = palette.kinds[rng:NextInteger(1, #palette.kinds)]
+local function lighten(c: Color3, amount: number): Color3
+	return Color3.new(c.R + (1 - c.R) * amount, c.G + (1 - c.G) * amount, c.B + (1 - c.B) * amount)
+end
+
+--[[
+	One product sitting on a shelf. bottomY is the top of the board.
+	kind picks the shape:
+	  can     -> short metal can with a paper label band
+	  bottle  -> tall bottle with a label band and a cap
+	  jar     -> squat glass jar with a dark lid and label
+	  box     -> tall carton box with a front label panel
+	  packet  -> soft foil pack with a coloured band
+	  carton  -> gable-top milk or juice carton
+	  tray    -> low shrink-wrapped multipack
+	  jug     -> big handled jug with a cap and label
+	color is the main colour; the label colour is a lighter tint of it.
+	facing is +1 when the front faces +X and -1 when it faces -X.
+]]
+function Props.product(parent: Instance, x: number, bottomY: number, z: number, kind: string, color: Color3, facing: number, rng: Random)
+	local accent = lighten(color, 0.55)
+	local front = facing or 1
 
 	if kind == "can" then
-		local diameter = rng:NextNumber(0.62, 0.8)
-		local h = rng:NextNumber(0.85, 1.25)
-		return Theme.decor(parent, "Can", Vector3.new(h, diameter, diameter), CFrame.new(x, bottomY + h / 2, z), color, M.Metal, { shape = Enum.PartType.Cylinder })
+		local h = rng:NextNumber(0.85, 1.15)
+		local d = rng:NextNumber(0.62, 0.74)
+		Theme.decor(parent, "Can", Vector3.new(h, d, d), CFrame.new(x, bottomY + h / 2, z), color, M.Metal, { shape = Enum.PartType.Cylinder })
+		Theme.decor(parent, "CanLabel", Vector3.new(h * 0.55, d + 0.035, d + 0.035), CFrame.new(x, bottomY + h * 0.52, z), accent, M.Plastic, { shape = Enum.PartType.Cylinder })
 	elseif kind == "bottle" then
-		local diameter = rng:NextNumber(0.6, 0.78)
-		local h = rng:NextNumber(1.2, 1.7)
-		return Theme.decor(parent, "Bottle", Vector3.new(h, diameter, diameter), CFrame.new(x, bottomY + h / 2, z), color, M.Plastic, { shape = Enum.PartType.Cylinder })
-	else
-		local w = rng:NextNumber(0.85, 1.05)
-		local h = rng:NextNumber(0.8, 1.45)
-		local d = rng:NextNumber(1.25, 1.75)
-		return Theme.decor(parent, "Box", Vector3.new(w, h, d), CFrame.new(x, bottomY + h / 2, z), color, M.Plastic)
+		local h = rng:NextNumber(1.15, 1.55)
+		local d = rng:NextNumber(0.55, 0.7)
+		Theme.decor(parent, "Bottle", Vector3.new(h, d, d), CFrame.new(x, bottomY + h / 2, z), lighten(color, 0.35), M.Plastic, { shape = Enum.PartType.Cylinder })
+		Theme.decor(parent, "BottleLabel", Vector3.new(h * 0.34, d + 0.03, d + 0.03), CFrame.new(x, bottomY + h * 0.4, z), accent, M.Plastic, { shape = Enum.PartType.Cylinder })
+		Theme.decor(parent, "BottleCap", Vector3.new(0.18, d * 0.42, d * 0.42), CFrame.new(x, bottomY + h + 0.09, z), C.Paper, M.Plastic, { shape = Enum.PartType.Cylinder })
+	elseif kind == "jar" then
+		local h = rng:NextNumber(0.75, 0.95)
+		local d = rng:NextNumber(0.7, 0.85)
+		Theme.decor(parent, "Jar", Vector3.new(h, d, d), CFrame.new(x, bottomY + h / 2, z), lighten(color, 0.25), M.Plastic, { shape = Enum.PartType.Cylinder })
+		Theme.decor(parent, "JarLabel", Vector3.new(h * 0.5, d + 0.03, d + 0.03), CFrame.new(x, bottomY + h * 0.5, z), accent, M.Plastic, { shape = Enum.PartType.Cylinder })
+		Theme.decor(parent, "JarLid", Vector3.new(0.16, d * 0.8, d * 0.8), CFrame.new(x, bottomY + h + 0.08, z), C.MetalDark, M.Metal, { shape = Enum.PartType.Cylinder })
+	elseif kind == "packet" then
+		local d = rng:NextNumber(0.42, 0.55)
+		local h = rng:NextNumber(1.05, 1.4)
+		local w = rng:NextNumber(0.7, 0.85)
+		Theme.decor(parent, "Packet", Vector3.new(d, h, w), CFrame.new(x, bottomY + h / 2, z), color, M.Plastic)
+		Theme.decor(parent, "PacketBand", Vector3.new(d + 0.03, h * 0.3, w + 0.03), CFrame.new(x, bottomY + h * 0.64, z), accent, M.Plastic)
+	elseif kind == "carton" then
+		local d = rng:NextNumber(0.7, 0.85)
+		local h = rng:NextNumber(1.0, 1.3)
+		local w = rng:NextNumber(0.7, 0.85)
+		Theme.decor(parent, "Carton", Vector3.new(d, h, w), CFrame.new(x, bottomY + h / 2, z), color, M.Plastic)
+		Theme.decor(parent, "CartonLabel", Vector3.new(0.03, h * 0.5, w * 0.72), CFrame.new(x + front * (d / 2 + 0.005), bottomY + h * 0.46, z), accent, M.Plastic)
+		Theme.decor(parent, "CartonGable", Vector3.new(d, 0.24, w * 0.5), CFrame.new(x, bottomY + h + 0.12, z), C.Paper, M.Plastic)
+	elseif kind == "tray" then
+		local d = rng:NextNumber(0.95, 1.05)
+		local h = rng:NextNumber(0.55, 0.72)
+		local w = rng:NextNumber(1.25, 1.55)
+		Theme.decor(parent, "Tray", Vector3.new(d, h, w), CFrame.new(x, bottomY + h / 2, z), color, M.Plastic)
+		Theme.decor(parent, "TraySleeve", Vector3.new(d + 0.035, h + 0.035, w * 0.42), CFrame.new(x, bottomY + h / 2, z), accent, M.Plastic)
+	elseif kind == "jug" then
+		local d = rng:NextNumber(0.9, 1.0)
+		local h = rng:NextNumber(1.35, 1.65)
+		local w = rng:NextNumber(0.75, 0.9)
+		Theme.decor(parent, "Jug", Vector3.new(d, h, w), CFrame.new(x, bottomY + h / 2, z), color, M.Plastic)
+		Theme.decor(parent, "JugLabel", Vector3.new(0.03, h * 0.42, w * 0.66), CFrame.new(x + front * (d / 2 + 0.005), bottomY + h * 0.45, z), accent, M.Plastic)
+		Theme.decor(parent, "JugCap", Vector3.new(0.24, 0.16, 0.24), CFrame.new(x - front * (d * 0.22), bottomY + h + 0.08, z), accent, M.Plastic)
+	else -- box: cereal, pasta, snacks
+		local d = rng:NextNumber(0.75, 0.95)
+		local h = rng:NextNumber(0.9, 1.45)
+		local w = rng:NextNumber(0.75, 0.95)
+		Theme.decor(parent, "Box", Vector3.new(d, h, w), CFrame.new(x, bottomY + h / 2, z), color, M.Plastic)
+		Theme.decor(parent, "BoxLabel", Vector3.new(0.03, h * 0.55, w * 0.76), CFrame.new(x + front * (d / 2 + 0.005), bottomY + h * 0.5, z), accent, M.Plastic)
 	end
 end
 
@@ -253,7 +332,7 @@ end
 	A glass-door refrigerator unit against a wall, facing +X.
 	xBack: X of the wall face the unit stands against. The unit grows toward +X.
 	zCenter, length: position along Z.
-	opts: broken (true = dark, almost empty), palette, fill
+	opts: palette, fill
 ]]
 function Props.fridgeUnit(parent: Instance, name: string, xBack: number, zCenter: number, length: number, floorY: number, palette: any, rng: Random, opts: any?): Folder
 	opts = opts or {}
@@ -261,7 +340,6 @@ function Props.fridgeUnit(parent: Instance, name: string, xBack: number, zCenter
 	local depth = 3.0
 	local height = 8.4
 	local xMid = xBack + depth / 2
-	local broken = opts.broken == true
 
 	-- Body.
 	Theme.solid(folder, "Back", Vector3.new(0.2, height, length), CFrame.new(xBack + 0.1, floorY + height / 2, zCenter), C.ShelfMetal, M.Metal, { shadow = false })
@@ -271,9 +349,7 @@ function Props.fridgeUnit(parent: Instance, name: string, xBack: number, zCenter
 	Theme.solid(folder, "Base", Vector3.new(depth, 0.5, length), CFrame.new(xMid, floorY + 0.25, zCenter), C.ShelfDark, M.Metal, { shadow = false })
 
 	-- Inner back liner gives a bright cold interior.
-	if not broken then
-		Theme.decor(folder, "Liner", Vector3.new(0.06, 7.1, length - 0.5), CFrame.new(xBack + 0.23, floorY + 4.1, zCenter), Color3.fromRGB(176, 190, 192), M.Plastic)
-	end
+	Theme.decor(folder, "Liner", Vector3.new(0.06, 7.1, length - 0.5), CFrame.new(xBack + 0.23, floorY + 4.1, zCenter), Color3.fromRGB(176, 190, 192), M.Plastic)
 
 	-- Glass door and handle.
 	local frontX = xBack + depth - 0.08
@@ -288,36 +364,35 @@ function Props.fridgeUnit(parent: Instance, name: string, xBack: number, zCenter
 	Theme.decor(folder, "Handle", Vector3.new(0.14, 1.6, 0.12), CFrame.new(frontX + 0.12, floorY + 3.9, zCenter + 0.75), C.MetalDark, M.Metal)
 
 	-- Light strip near the top inside.
-	if broken then
-		Theme.decor(folder, "LightStrip", Vector3.new(0.16, 0.12, length - 0.9), CFrame.new(xMid - 0.2, floorY + height - 0.75, zCenter), C.LightOff, M.Plastic)
-	else
-		local strip = Theme.decor(folder, "LightStrip", Vector3.new(0.16, 0.12, length - 0.9), CFrame.new(xMid - 0.2, floorY + height - 0.75, zCenter), C.LightCold, M.Neon)
-		strip:SetAttribute("FridgeGlow", true)
-		-- Cold light shining out through the glass door.
-		Props.attachLight(strip, {
-			class = "SurfaceLight",
-			color = C.LightCold,
-			brightness = 0.7,
-			range = 12,
-			mode = "steady",
-			face = Enum.NormalId.Right,
-			angle = 110,
-		})
-	end
+	local strip = Theme.decor(folder, "LightStrip", Vector3.new(0.16, 0.12, length - 0.9), CFrame.new(xMid - 0.2, floorY + height - 0.75, zCenter), C.LightCold, M.Neon)
+	strip:SetAttribute("FridgeGlow", true)
+	-- Cold light shining out through the glass door.
+	Props.attachLight(strip, {
+		class = "SurfaceLight",
+		color = C.LightCold,
+		brightness = 0.7,
+		range = 12,
+		mode = "steady",
+		face = Enum.NormalId.Right,
+		angle = 110,
+	})
 
 	-- Three shelves with products behind the glass.
 	local shelfYs = { 1.75, 3.45, 5.15 }
 	local products = Theme.folder(folder, "Products")
 	local slots = { -length * 0.32, -length * 0.1, length * 0.12, length * 0.34 }
-	local fill = opts.fill or (broken and 0.15 or 0.72)
+	local fill = opts.fill or 0.88
 	for _, sy in ipairs(shelfYs) do
 		Theme.decor(folder, "Shelf", Vector3.new(2.35, 0.1, length - 0.4), CFrame.new(xMid - 0.08, floorY + sy, zCenter), Color3.fromRGB(168, 172, 172), M.Metal)
-		if not broken or sy ~= 5.15 then
-			local top = floorY + sy + 0.05
-			for _, sz in ipairs(slots) do
-				if rng:NextNumber() <= fill then
-					Props.product(products, xMid - 0.15 + rng:NextNumber(-0.25, 0.25), top, zCenter + sz + rng:NextNumber(-0.15, 0.15), palette, rng)
+		local top = floorY + sy + 0.05
+		local lastKind, lastColor = nil, nil
+		for _, sz in ipairs(slots) do
+			if rng:NextNumber() <= fill then
+				if lastKind == nil or rng:NextNumber() > 0.55 then
+					lastKind = palette.kinds[rng:NextInteger(1, #palette.kinds)]
+					lastColor = palette.colors[rng:NextInteger(1, #palette.colors)]
 				end
+				Props.product(products, xMid - 0.15 + rng:NextNumber(-0.15, 0.15), top, zCenter + sz + rng:NextNumber(-0.1, 0.1), lastKind, lastColor, 1, rng)
 			end
 		end
 	end
