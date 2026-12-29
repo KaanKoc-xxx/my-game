@@ -184,8 +184,8 @@ local function buildParkingLot(exterior)
 	-- Lamp posts: two along the drive lane, one near the front boundary.
 	local lamps = {
 		{ x = -56, z = 69, mode = "steady", brightness = 1.5 },
-		{ x = 56, z = 69, mode = "unstable", brightness = 1.4 },
-		{ x = 0, z = 111, mode = "dying", brightness = 1.15 },
+		{ x = 56, z = 69, mode = "steady", brightness = 1.5 },
+		{ x = 0, z = 111, mode = "steady", brightness = 1.4 },
 	}
 	for i, lamp in ipairs(lamps) do
 		local folder = Theme.folder(lot, "LampPost" .. i)
@@ -225,7 +225,7 @@ local function buildLoadingArea(ctx, exterior)
 		color = C.SignBoardDark,
 	})
 
-	-- Wall-pack light above the bay door (flickers).
+	-- Wall-pack light above the bay door.
 	Theme.decor(loading, "DockLightHousing", Vector3.new(1.5, 0.35, 0.7), CFrame.new(-46, 12.55, -43.35), C.PlasticDark, M.Plastic)
 	local lens = Theme.decor(loading, "DockLightLens", Vector3.new(1.15, 0.14, 0.5), CFrame.new(-46, 12.32, -43.35), C.LightCold, M.Neon)
 	Props.attachLight(lens, {
@@ -233,7 +233,7 @@ local function buildLoadingArea(ctx, exterior)
 		color = C.LightCold,
 		brightness = 1.1,
 		range = 32,
-		mode = "unstable",
+		mode = "steady",
 	})
 
 	-- Dumpster on the service apron behind the office.
