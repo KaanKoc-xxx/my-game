@@ -180,8 +180,11 @@ function Props.shelfUnit(parent: Instance, name: string, centerX: number, center
 	local boardYs = { 2.0, 3.75, 5.5 }
 	local boardXs = { -0.78, 0.78 }
 	for _, dx in ipairs(boardXs) do
+		local facing = dx > 0 and 1 or -1
 		for _, by in ipairs(boardYs) do
 			Theme.decor(folder, "ShelfBoard", Vector3.new(boardWidth, 0.12, length - 0.3), CFrame.new(centerX + dx, floorY + by, centerZ), C.ShelfMetal, M.Metal)
+			-- Price tag rail along the outer lip of each board.
+			Theme.decor(folder, "PriceRail", Vector3.new(0.07, 0.16, length - 0.5), CFrame.new(centerX + dx + facing * 0.67, floorY + by - 0.03, centerZ), C.PriceRail, M.Plastic)
 		end
 	end
 
@@ -290,6 +293,16 @@ function Props.fridgeUnit(parent: Instance, name: string, xBack: number, zCenter
 	else
 		local strip = Theme.decor(folder, "LightStrip", Vector3.new(0.16, 0.12, length - 0.9), CFrame.new(xMid - 0.2, floorY + height - 0.75, zCenter), C.LightCold, M.Neon)
 		strip:SetAttribute("FridgeGlow", true)
+		-- Cold light shining out through the glass door.
+		Props.attachLight(strip, {
+			class = "SurfaceLight",
+			color = C.LightCold,
+			brightness = 0.7,
+			range = 12,
+			mode = "steady",
+			face = Enum.NormalId.Right,
+			angle = 110,
+		})
 	end
 
 	-- Three shelves with products behind the glass.
@@ -401,6 +414,18 @@ function Props.wetFloorSign(parent: Instance, name: string, x: number, z: number
 		pad = 2,
 	})
 	return folder
+end
+
+-- Small wall clock board. face picks the side with the time text.
+function Props.wallClock(parent: Instance, name: string, x: number, y: number, z: number, face: Enum.NormalId, timeText: string?): Part
+	return Props.signBoard(parent, name, Vector3.new(1.7, 1.7, 0.16), CFrame.new(x, y, z), face, nil, timeText or "03:12", {
+		color = C.SignBoardDark,
+		textColor = C.SignText,
+		textSize = 30,
+		pixelsPerStud = 70,
+		pad = 2,
+		font = Enum.Font.Code,
+	})
 end
 
 return Props
