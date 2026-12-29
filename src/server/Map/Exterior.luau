@@ -60,9 +60,11 @@ local function buildEntrance(ctx, exterior, doorsFolder)
 	local entrance = Theme.folder(exterior, "Entrance")
 
 	-- Metal frame around the entrance opening (opening is X -8..8, up to Y 12).
-	Theme.solid(entrance, "FrameLeft", Vector3.new(0.5, 12.3, 2.7), CFrame.new(-8.25, 6.15, 40), C.Trim, M.Metal)
-	Theme.solid(entrance, "FrameRight", Vector3.new(0.5, 12.3, 2.7), CFrame.new(8.25, 6.15, 40), C.Trim, M.Metal)
-	Theme.solid(entrance, "FrameLintel", Vector3.new(17.0, 0.5, 2.7), CFrame.new(0, 12.05, 40), C.Trim, M.Metal)
+	-- The posts and the lintel meet edge to edge and sit 0.1 proud of the wall,
+	-- so no faces lie on the same plane as the wall (no z-fighting flicker).
+	Theme.solid(entrance, "FrameLeft", Vector3.new(0.6, 11.8, 2.2), CFrame.new(-8.3, 5.9, 40), C.Trim, M.Metal)
+	Theme.solid(entrance, "FrameRight", Vector3.new(0.6, 11.8, 2.2), CFrame.new(8.3, 5.9, 40), C.Trim, M.Metal)
+	Theme.solid(entrance, "FrameLintel", Vector3.new(17.2, 0.4, 2.2), CFrame.new(0, 12.0, 40), C.Trim, M.Metal)
 
 	-- Automatic door sensor above the entrance, outside.
 	Theme.decor(entrance, "DoorSensor", Vector3.new(2.4, 0.4, 0.6), CFrame.new(0, 12.5, 41.25), C.PlasticDark, M.Plastic)
