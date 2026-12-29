@@ -185,11 +185,24 @@ function Theme.textOn(part: BasePart, face: Enum.NormalId, text: string, opts: a
 	gui.LightInfluence = opts.lightInfluence or 0.2
 	gui.AlwaysOnTop = false
 
+	-- SurfaceGui has no background of its own, so a Frame inside it draws the
+	-- sign board color behind the text.
+	local back = Instance.new("Frame")
+	back.Name = "Background"
+	back.BackgroundColor3 = opts.backColor or Theme.Colors.SignBoardDark
+	back.BackgroundTransparency = opts.backTransparency or 0
+	back.BorderSizePixel = 0
+	back.Size = UDim2.fromScale(1, 1)
+	back.Position = UDim2.fromScale(0, 0)
+	back.ZIndex = 1
+	back.Parent = gui
+
 	local label = Instance.new("TextLabel")
 	label.Name = "Text"
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
 	label.Position = UDim2.fromScale(0, 0)
+	label.ZIndex = 2
 	label.Font = opts.font or Enum.Font.SourceSansBold
 	label.Text = text
 	label.TextColor3 = opts.textColor or Theme.Colors.SignText
@@ -199,14 +212,6 @@ function Theme.textOn(part: BasePart, face: Enum.NormalId, text: string, opts: a
 	label.TextYAlignment = opts.yAlign or Enum.TextYAlignment.Center
 	label.TextScaled = false
 	label.Parent = gui
-
-	if opts.backColor then
-		gui.BackgroundColor3 = opts.backColor
-		gui.BackgroundTransparency = opts.backTransparency or 0
-	else
-		gui.BackgroundColor3 = Theme.Colors.SignBoardDark
-		gui.BackgroundTransparency = opts.backTransparency or 0
-	end
 
 	-- Simple padding so text does not touch the edges.
 	local padding = Instance.new("UIPadding")
