@@ -61,9 +61,20 @@ local function buildStorage(ctx, fixtures)
 		color = C.SignBoardDark,
 	})
 
-	-- Lights: one unstable, one dead for a dark corner near the bay.
-	Props.fluorescent(fixtures, "StorageLightA", -38, -26, { rotY = 90, length = 4.6, mode = "unstable", brightness = 0.55, range = 26, color = C.LightCold })
-	Props.fluorescent(fixtures, "StorageLightB", -30, -35, { rotY = 90, length = 4.6, mode = "dead", lit = false })
+	-- Yellow bay lane markings on the floor.
+	Theme.decor(storage, "BayLaneLineA", Vector3.new(0.22, 0.03, 26), CFrame.new(-51.6, FY + 0.015, -27), C.HazardYellow, M.Plastic)
+	Theme.decor(storage, "BayLaneLineB", Vector3.new(0.22, 0.03, 26), CFrame.new(-40.4, FY + 0.015, -27), C.HazardYellow, M.Plastic)
+	Theme.decor(storage, "BayLaneStop", Vector3.new(11.4, 0.03, 0.22), CFrame.new(-46, FY + 0.015, -14.2), C.HazardYellow, M.Plastic)
+
+	-- Loose stock boxes on the floor.
+	for i = 1, 5 do
+		Props.box(storage, -30.5 + rng:NextNumber(-1.5, 1.5) + (i % 2) * 2.2, FY + 0.3 * (i % 2), -30 + i * 1.9 + rng:NextNumber(-0.5, 0.5), rng:NextNumber(1.3, 1.8), rng)
+	end
+
+	-- Three brighter lights: one unstable near the bay, two steady fill lights.
+	Props.fluorescent(fixtures, "StorageLightA", -38, -26, { rotY = 90, length = 4.6, mode = "unstable", brightness = 0.85, range = 30, color = C.LightCold })
+	Props.fluorescent(fixtures, "StorageLightB", -50, -18, { rotY = 90, length = 3.6, mode = "steady", brightness = 0.75, range = 28, color = C.LightCold })
+	Props.fluorescent(fixtures, "StorageLightC", -30, -35, { rotY = 90, length = 4.6, mode = "dying", brightness = 0.8, range = 28, color = C.LightCold })
 end
 
 local function buildBreakRoom(ctx, fixtures)
@@ -120,7 +131,25 @@ local function buildBreakRoom(ctx, fixtures)
 		color = C.SignBoardDark,
 	})
 
-	Props.fluorescent(fixtures, "BreakRoomLight", -8, -29, { rotY = 90, length = 4.0, mode = "dying", brightness = 0.55, range = 22, color = C.LightWarm })
+	-- Kettle next to the coffee maker.
+	Theme.decor(counter, "Kettle", Vector3.new(0.7, 0.6, 0.7), CFrame.new(2.05, counterTop + 0.3, -33.1), Color3.fromRGB(196, 194, 186), M.Metal)
+	Theme.decor(counter, "KettleLid", Vector3.new(0.24, 0.14, 0.24), CFrame.new(2.05, counterTop + 0.67, -33.1), C.PlasticDark, M.Plastic)
+
+	-- Wall clock on the north wall.
+	Props.wallClock(br, "WallClock", -14, 8.2, -19.14, Enum.NormalId.Back, "03:12")
+
+	-- Poster on the back wall: employee of the month.
+	Props.signBoard(br, "PosterEmployee", Vector3.new(4.4, 2.8, 0.16), CFrame.new(-11, 6.8, -40.85), Enum.NormalId.Back, nil, "EMPLOYEE OF THE MONTH\n\n(VACANT)", {
+		color = C.SignBoardDark,
+		textColor = C.SignText,
+		textSize = 26,
+		pixelsPerStud = 56,
+		pad = 6,
+	})
+
+	-- Two warm lights: the main fixture and a smaller one over the kitchenette.
+	Props.fluorescent(fixtures, "BreakRoomLight", -10, -29, { rotY = 90, length = 4.0, mode = "dying", brightness = 0.9, range = 26, color = C.LightWarm })
+	Props.fluorescent(fixtures, "BreakRoomLightB", -3, -33, { rotY = 0, length = 2.6, mode = "steady", brightness = 0.8, range = 20, color = C.LightWarm })
 end
 
 local function buildSecurity(ctx, fixtures)
@@ -128,7 +157,9 @@ local function buildSecurity(ctx, fixtures)
 
 	-- CCTV monitor bank on the north wall.
 	local cctv = Theme.folder(sec, "CCTV")
-	Theme.decor(cctv, "MonitorBoard", Vector3.new(10.6, 4.4, 0.25), CFrame.new(14, FY + 6.9, -40.87), C.PlasticDark, M.Plastic)
+	local monitorBoard = Theme.decor(cctv, "MonitorBoard", Vector3.new(10.6, 4.4, 0.25), CFrame.new(14, FY + 6.9, -40.87), C.PlasticDark, M.Plastic)
+	-- Soft screen glow from the monitor bank.
+	Props.attachLight(monitorBoard, { class = "PointLight", color = Color3.fromRGB(150, 210, 180), brightness = 0.55, range = 14, mode = "steady" })
 
 	local feeds = {
 		{ x = 10.4, y = FY + 5.9, text = "CAM 01\nSALES FLOOR" },
@@ -162,7 +193,7 @@ local function buildSecurity(ctx, fixtures)
 		color = C.SignBoardDark,
 	})
 
-	Props.fluorescent(fixtures, "SecurityLight", 14, -31, { rotY = 90, length = 3.6, mode = "dying", brightness = 0.34, range = 19, color = C.LightCold })
+	Props.fluorescent(fixtures, "SecurityLight", 14, -31, { rotY = 90, length = 3.6, mode = "unstable", brightness = 0.85, range = 26, color = C.LightCold })
 end
 
 local function buildOffice(ctx, fixtures)
@@ -188,10 +219,14 @@ local function buildOffice(ctx, fixtures)
 	Theme.decor(office, "PaperStack", Vector3.new(1.1, 0.1, 1.4), CFrame.new(45.4, deskTop + 0.05, -14.3), C.Paper, M.Plastic)
 	Theme.decor(office, "Phone", Vector3.new(0.75, 0.25, 0.5), CFrame.new(50.6, deskTop + 0.12, -14.6), C.PlasticDark, M.Plastic)
 
-	-- Desk lamp with a weak warm bulb.
+	-- Desk lamp with a warm bulb and a small pool of light on the desk.
 	Theme.decor(office, "LampBase", Vector3.new(0.5, 0.08, 0.5), CFrame.new(51.3, deskTop + 0.04, -13.4), C.MetalDark, M.Metal)
 	Theme.decor(office, "LampPole", Vector3.new(0.08, 1.1, 0.08), CFrame.new(51.3, deskTop + 0.6, -13.4), C.MetalDark, M.Metal)
-	Theme.decor(office, "LampShade", Vector3.new(0.65, 0.3, 0.65), CFrame.new(51.3, deskTop + 1.25, -13.4), Color3.fromRGB(160, 146, 104), M.Neon)
+	local lampShade = Theme.decor(office, "LampShade", Vector3.new(0.65, 0.3, 0.65), CFrame.new(51.3, deskTop + 1.25, -13.4), Color3.fromRGB(160, 146, 104), M.Neon)
+	Props.attachLight(lampShade, { class = "PointLight", color = Color3.fromRGB(240, 208, 150), brightness = 0.85, range = 12, mode = "steady" })
+
+	-- Wall clock on the west wall.
+	Props.wallClock(office, "OfficeClock", 33.16, 8.4, -36, Enum.NormalId.Right, "02:47")
 
 	Furniture.chair(office, "ManagerChair", 48, -17.2, FY, 180)
 
@@ -223,7 +258,7 @@ local function buildOffice(ctx, fixtures)
 		color = C.SignBoardDark,
 	})
 
-	Props.fluorescent(fixtures, "OfficeLight", 45, -26, { rotY = 90, length = 4.4, mode = "steady", brightness = 0.6, range = 24, color = C.LightWarm })
+	Props.fluorescent(fixtures, "OfficeLight", 45, -26, { rotY = 90, length = 4.4, mode = "steady", brightness = 0.95, range = 28, color = C.LightWarm })
 end
 
 local function buildCorridors(ctx, fixtures)
@@ -276,10 +311,17 @@ local function buildCorridors(ctx, fixtures)
 		pad = 4,
 	})
 
-	-- Lights: one dying in H, one dead in H, one unstable in V.
-	Props.fluorescent(fixtures, "CorridorH_LightA", -8, -14, { rotY = 90, length = 3.2, mode = "dying", brightness = 0.5, range = 18, color = C.LightCold })
-	Props.fluorescent(fixtures, "CorridorH_LightB", 16, -14, { rotY = 90, length = 3.2, mode = "dead", lit = false })
-	Props.fluorescent(fixtures, "CorridorV_Light", 28, -31, { length = 3.6, mode = "unstable", brightness = 0.42, range = 20, color = C.LightCold })
+	-- Mop bucket left near the corridor wall.
+	local mop = Theme.folder(corridorH, "MopBucket")
+	Theme.solid(mop, "Bucket", Vector3.new(1.2, 1.2, 1.2), CFrame.new(-14.5, FY + 0.6, -11.9), C.Yellow, M.Plastic, { shape = Enum.PartType.Cylinder, shadow = false })
+	Theme.decor(mop, "Wringer", Vector3.new(0.5, 0.7, 0.8), CFrame.new(-14.5, FY + 1.45, -11.9), C.ShelfDark, M.Plastic)
+	Theme.decor(mop, "Handle", Vector3.new(0.1, 2.6, 0.1), CFrame.new(-14.2, FY + 2.3, -11.75), C.Wood, M.Wood)
+
+	-- Lights: one dying in H, two steady fill lights, one unstable in V.
+	Props.fluorescent(fixtures, "CorridorH_LightA", -8, -14, { rotY = 90, length = 3.2, mode = "dying", brightness = 0.85, range = 24, color = C.LightCold })
+	Props.fluorescent(fixtures, "CorridorH_LightB", 16, -14, { rotY = 90, length = 3.2, mode = "steady", brightness = 0.7, range = 24, color = C.LightCold })
+	Props.fluorescent(fixtures, "CorridorH_LightC", -15.5, -14, { rotY = 90, length = 2.4, mode = "steady", brightness = 0.65, range = 18, color = C.LightCold })
+	Props.fluorescent(fixtures, "CorridorV_Light", 28, -31, { length = 3.6, mode = "unstable", brightness = 0.8, range = 26, color = C.LightCold })
 end
 
 function BackRooms.build(ctx)
