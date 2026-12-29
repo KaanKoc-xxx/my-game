@@ -1,7 +1,6 @@
 --[[
 	Shell
-	Floors, outer walls, inner walls, ceiling/roof, the office window and
-	doorway frames. Room layout (top-down, X = east/west, Z = north/south):
+	Floors, outer walls, inner walls, ceiling/roof, the office window and	doorway frames. Room layout (top-down, X = east/west, Z = north/south):
 
 	  Sales floor:  X -59..59,  Z -9..39   (entrance in the front wall at Z=40)
 	  Storage:      X -59..-21, Z -41..-11 (bay door in the back wall at Z=-42)
@@ -74,8 +73,8 @@ function Shell.build(ctx)
 	wallX(structure, "DividerD", 54, 59, 0, 16, -10, C.InnerWall, innerM)
 
 	-- Office window: glass plus two bars and a sill.
-	local glass = Theme.part(structure, "OfficeWindowGlass", Vector3.new(12, 6, 0.3), CFrame.new(48, 7, -10), C.Glass, M.Glass, {
-		transparency = 0.5,
+	local glass = Theme.part(structure, "OfficeWindowGlass", Vector3.new(12, 6, 0.3), CFrame.new(48, 7, -10), C.Glass, M.Plastic, {
+		transparency = 0.55,
 		reflectance = 0.06,
 		collide = true,
 		shadow = false,
