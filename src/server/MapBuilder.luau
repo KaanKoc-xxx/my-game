@@ -5,7 +5,7 @@
 
 	If Workspace already holds a saved NightShiftMap folder (copied from a map
 	file in Studio and saved in the place), the code keeps it and does not build
-a new map. This lets you edit the map by hand in Studio.
+	a new map. This lets you edit the map by hand in Studio.
 
 	Folder layout under Workspace.NightShiftMap:
 	  Structure   floors, walls, ceiling, office window, door frames
@@ -79,6 +79,38 @@ local function countParts(root: Instance): number
 	return count
 end
 
+-- True if the object looks like a NightShiftMap copy (has the main folders).
+local function isMapRoot(inst: Instance): boolean
+	if not (inst:IsA("Folder") or inst:IsA("Model")) then
+		return false
+	end
+	return inst:FindFirstChild("Structure") ~= nil
+		and inst:FindFirstChild("SalesFloor") ~= nil
+		and inst:FindFirstChild("Lighting") ~= nil
+end
+
+-- Deletes any other map copies in Workspace so two maps never overlap (z-fighting).
+local function removeDuplicateMaps(keep: Instance)
+	for _, obj in ipairs(Workspace:GetChildren()) do
+		if obj ~= keep and isMapRoot(obj) then
+			obj:Destroy()
+		end
+	end
+end
+
+-- Glass material in Roblox smears the screen when the camera is close to it.
+-- Transparent panes become clear plastic instead, so they never glitch.
+local function fixGlassPanes(root: Instance)
+	for _, d in ipairs(root:GetDescendants()) do
+		if d:IsA("BasePart") and d.Material == Enum.Material.Glass and (d.Transparency or 0) > 0.01 then
+			d.Material = Enum.Material.SmoothPlastic
+			if (d.Transparency or 0) < 0.55 then
+				d.Transparency = 0.55
+			end
+		end
+	end
+end
+
 -- Finds the sliding door panels inside an existing saved map.
 local function findDoorHandles(root: Instance)
 	local doors = root:FindFirstChild("Doors")
@@ -104,6 +136,8 @@ end
 function MapBuilder.build()
 	local existing = Workspace:FindFirstChild(MapBuilder.ROOT_NAME)
 	if existing and existing:IsA("Folder") and countParts(existing) > 100 then
+		removeDuplicateMaps(existing)
+		fixGlassPanes(existing)
 		local handles = findDoorHandles(existing)
 		if handles then
 			Exterior.startDoors(handles)
@@ -148,6 +182,8 @@ function MapBuilder.build()
 
 	-- One parent assignment sends the finished map to clients in one batch.
 	root.Parent = Workspace
+	removeDuplicateMaps(root)
+	fixGlassPanes(root)
 
 	-- Door logic runs on the server. Clients only see the moving panels.
 	Exterior.startDoors(doorHandles)
