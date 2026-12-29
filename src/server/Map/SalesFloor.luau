@@ -19,41 +19,42 @@ local SalesFloor = {}
 
 -- Product color sets by aisle type. rng picks a color and a kind from each set.
 local PALETTES = {
+	-- Colours are shop-realistic: paper, cream and brand accents rather than pure blocks.
 	canned = {
-		colors = { Color3.fromRGB(158, 46, 38), Color3.fromRGB(62, 104, 58), Color3.fromRGB(184, 146, 52), Color3.fromRGB(48, 82, 128), Color3.fromRGB(120, 96, 64) },
-		kinds = { "can", "can", "can", "box" },
+		colors = { Color3.fromRGB(176, 52, 44), Color3.fromRGB(74, 112, 68), Color3.fromRGB(206, 178, 112), Color3.fromRGB(58, 92, 132), Color3.fromRGB(150, 124, 88) },
+		kinds = { "can", "can", "jar", "box" },
 	},
 	cereal = {
-		colors = { Color3.fromRGB(190, 132, 48), Color3.fromRGB(168, 58, 44), Color3.fromRGB(56, 112, 138), Color3.fromRGB(196, 172, 88), Color3.fromRGB(92, 126, 68) },
-		kinds = { "box", "box", "box" },
+		colors = { Color3.fromRGB(222, 190, 118), Color3.fromRGB(188, 84, 58), Color3.fromRGB(86, 134, 158), Color3.fromRGB(232, 222, 198), Color3.fromRGB(118, 152, 92) },
+		kinds = { "box", "box", "carton", "box" },
 	},
 	pasta = {
-		colors = { Color3.fromRGB(196, 168, 86), Color3.fromRGB(156, 56, 44), Color3.fromRGB(70, 110, 62), Color3.fromRGB(214, 198, 150) },
-		kinds = { "box", "box", "can" },
+		colors = { Color3.fromRGB(226, 200, 132), Color3.fromRGB(172, 62, 48), Color3.fromRGB(92, 132, 76), Color3.fromRGB(238, 228, 204) },
+		kinds = { "box", "packet", "carton", "jar" },
 	},
 	snacks = {
-		colors = { Color3.fromRGB(188, 64, 48), Color3.fromRGB(206, 158, 42), Color3.fromRGB(58, 118, 164), Color3.fromRGB(122, 72, 148), Color3.fromRGB(64, 140, 88) },
-		kinds = { "box", "box", "can" },
+		colors = { Color3.fromRGB(198, 66, 50), Color3.fromRGB(226, 176, 52), Color3.fromRGB(72, 132, 172), Color3.fromRGB(136, 88, 162), Color3.fromRGB(86, 156, 98) },
+		kinds = { "packet", "packet", "box", "can" },
 	},
 	bakery = {
-		colors = { Color3.fromRGB(166, 122, 74), Color3.fromRGB(196, 176, 132), Color3.fromRGB(142, 92, 62), Color3.fromRGB(214, 200, 166) },
-		kinds = { "box", "box" },
+		colors = { Color3.fromRGB(196, 152, 96), Color3.fromRGB(226, 206, 166), Color3.fromRGB(162, 110, 76), Color3.fromRGB(238, 228, 202), Color3.fromRGB(150, 118, 84) },
+		kinds = { "packet", "box", "tray", "carton" },
 	},
 	drinks = {
-		colors = { Color3.fromRGB(52, 108, 168), Color3.fromRGB(62, 142, 84), Color3.fromRGB(172, 60, 52), Color3.fromRGB(204, 142, 42), Color3.fromRGB(96, 158, 176) },
-		kinds = { "bottle", "bottle", "box" },
+		colors = { Color3.fromRGB(72, 132, 186), Color3.fromRGB(86, 164, 104), Color3.fromRGB(196, 76, 64), Color3.fromRGB(226, 168, 62), Color3.fromRGB(122, 178, 196) },
+		kinds = { "bottle", "bottle", "can", "tray" },
 	},
 	household = {
-		colors = { Color3.fromRGB(172, 178, 184), Color3.fromRGB(54, 96, 138), Color3.fromRGB(70, 128, 118), Color3.fromRGB(112, 86, 146), Color3.fromRGB(190, 190, 176) },
-		kinds = { "box", "bottle", "box" },
+		colors = { Color3.fromRGB(188, 194, 200), Color3.fromRGB(74, 118, 160), Color3.fromRGB(92, 150, 140), Color3.fromRGB(134, 106, 168), Color3.fromRGB(214, 210, 196) },
+		kinds = { "jug", "bottle", "box", "tray" },
 	},
 	pet = {
-		colors = { Color3.fromRGB(154, 104, 58), Color3.fromRGB(70, 112, 82), Color3.fromRGB(174, 142, 64), Color3.fromRGB(120, 66, 54) },
-		kinds = { "box", "can" },
+		colors = { Color3.fromRGB(166, 118, 72), Color3.fromRGB(92, 138, 102), Color3.fromRGB(194, 160, 82), Color3.fromRGB(140, 84, 68) },
+		kinds = { "box", "packet", "can", "jug" },
 	},
 	dairy = {
-		colors = { Color3.fromRGB(224, 224, 214), Color3.fromRGB(118, 156, 186), Color3.fromRGB(196, 178, 128), Color3.fromRGB(214, 206, 190), Color3.fromRGB(166, 74, 62) },
-		kinds = { "box", "bottle", "box" },
+		colors = { Color3.fromRGB(236, 236, 228), Color3.fromRGB(138, 176, 204), Color3.fromRGB(210, 192, 142), Color3.fromRGB(226, 218, 202), Color3.fromRGB(186, 94, 82) },
+		kinds = { "carton", "jar", "bottle", "box" },
 	},
 }
 
@@ -71,31 +72,33 @@ local AISLES = {
 
 -- Ceiling lights. mode: "steady" | "unstable" | "dying" | "dead".
 -- Columns at X = -42, -21, 0, 21, 42. Rows at Z = 2, 12, 22, 32.
+-- The store is open and maintained, so every fixture works at a close, even
+-- brightness. Three fixtures have a slight unstable flicker for a live feel.
 local SALES_LIGHTS = {
 	-- Front row (near entrance and checkout)
-	{ x = -42, z = 32, mode = "steady", brightness = 1.05 },
-	{ x = -21, z = 32, mode = "steady", brightness = 1.05 },
-	{ x = 0, z = 32, mode = "unstable", brightness = 1.0 },
-	{ x = 21, z = 32, mode = "steady", brightness = 1.05 },
-	{ x = 42, z = 32, mode = "steady", brightness = 1.05 },
+	{ x = -42, z = 32, mode = "steady", brightness = 1.0 },
+	{ x = -21, z = 32, mode = "steady", brightness = 1.0 },
+	{ x = 0, z = 32, mode = "unstable", brightness = 0.95 },
+	{ x = 21, z = 32, mode = "steady", brightness = 1.0 },
+	{ x = 42, z = 32, mode = "steady", brightness = 1.0 },
 	-- Second row
-	{ x = -42, z = 22, mode = "steady", brightness = 0.95 },
-	{ x = -21, z = 22, mode = "steady", brightness = 0.95 },
-	{ x = 0, z = 22, mode = "steady", brightness = 0.95 },
-	{ x = 21, z = 22, mode = "steady", brightness = 0.95 },
-	{ x = 42, z = 22, mode = "dying", brightness = 0.85 },
+	{ x = -42, z = 22, mode = "steady", brightness = 1.0 },
+	{ x = -21, z = 22, mode = "steady", brightness = 1.0 },
+	{ x = 0, z = 22, mode = "steady", brightness = 1.0 },
+	{ x = 21, z = 22, mode = "steady", brightness = 1.0 },
+	{ x = 42, z = 22, mode = "steady", brightness = 1.0 },
 	-- Third row
-	{ x = -42, z = 12, mode = "dying", brightness = 0.85 },
-	{ x = -21, z = 12, mode = "steady", brightness = 0.95 },
-	{ x = 0, z = 12, mode = "steady", brightness = 0.95 },
+	{ x = -42, z = 12, mode = "steady", brightness = 1.0 },
+	{ x = -21, z = 12, mode = "steady", brightness = 1.0 },
+	{ x = 0, z = 12, mode = "steady", brightness = 1.0 },
 	{ x = 21, z = 12, mode = "unstable", brightness = 0.95 },
-	{ x = 42, z = 12, mode = "dead" },
+	{ x = 42, z = 12, mode = "steady", brightness = 1.0 },
 	-- Back row (near refrigerators)
-	{ x = -42, z = 2, mode = "steady", brightness = 0.9 },
-	{ x = -21, z = 2, mode = "dead" },
-	{ x = 0, z = 2, mode = "steady", brightness = 0.9 },
-	{ x = 21, z = 2, mode = "steady", brightness = 0.9 },
-	{ x = 42, z = 2, mode = "dying", brightness = 0.85 },
+	{ x = -42, z = 2, mode = "steady", brightness = 0.95 },
+	{ x = -21, z = 2, mode = "steady", brightness = 1.0 },
+	{ x = 0, z = 2, mode = "unstable", brightness = 0.95 },
+	{ x = 21, z = 2, mode = "steady", brightness = 1.0 },
+	{ x = 42, z = 2, mode = "steady", brightness = 1.0 },
 }
 
 local function buildCheckout(ctx)
@@ -117,11 +120,12 @@ local function buildCheckout(ctx)
 		Theme.decor(checkout, "BasketStack", Vector3.new(1.8, 0.4, 2.4), CFrame.new(16.2, FY + 0.22 + i * 0.3, 36.2), Color3.fromRGB(146, 44, 40), M.Plastic)
 	end
 
-	Props.hangingSign(checkout, "CheckoutSign", 0, 28, 12, "CHECKOUT", {
-		textSize = 44,
+	Props.hangingSign(checkout, "CheckoutSign", 0, 28, 14, "CHECKOUT", {
+		textSize = 60,
 		pixelsPerStud = 58,
-		y = 12.8,
-		height = 1.8,
+		y = 11.8,
+		height = 2.2,
+		pad = 4,
 	})
 end
 
@@ -132,15 +136,27 @@ local function buildAisles(ctx)
 		local palette = PALETTES[aisle.key]
 
 		-- Two 12 stud units form one 24 stud run from Z = -5 to Z = 19.
-		Props.shelfUnit(run, "ShelfUnitA", aisle.x, 1, 12, FY, palette, ctx.rng, { fill = 0.84, overstock = (i % 2 == 1) })
-		Props.shelfUnit(run, "ShelfUnitB", aisle.x, 13, 12, FY, palette, ctx.rng, { fill = 0.8 })
+		Props.shelfUnit(run, "ShelfUnitA", aisle.x, 1, 12, FY, palette, ctx.rng, { fill = 0.94, overstock = (i % 2 == 1) })
+		Props.shelfUnit(run, "ShelfUnitB", aisle.x, 13, 12, FY, palette, ctx.rng, { fill = 0.9 })
 
-		Props.hangingSign(run, "AisleSign", aisle.x, 7, 5.6, string.format("AISLE %d\n%s", i, aisle.title), {
-			textSize = 30,
-			pixelsPerStud = 56,
-			y = 12.6,
-			height = 1.6,
+		-- Big overhead sign, lower and larger so it reads from the shop floor.
+		Props.hangingSign(run, "AisleSign", aisle.x, 7, 6.2, string.format("AISLE %d\n%s", i, aisle.title), {
+			textSize = 44,
+			pixelsPerStud = 62,
+			y = 11.3,
+			height = 2.0,
+			pad = 4,
 		})
+
+		-- Small aisle number fins at both ends of the run.
+		for _, endZ in ipairs({ -5.05, 19.05 }) do
+			Props.signBoard(run, "AisleEndSign", Vector3.new(2.6, 0.9, 0.14), CFrame.new(aisle.x, 8.15, endZ), Enum.NormalId.Front, Enum.NormalId.Back, string.format("AISLE %d", i), {
+				textSize = 30,
+				pixelsPerStud = 60,
+				pad = 2,
+				color = C.SignBoardDark,
+			})
+		end
 
 		-- Loose promo stock at both ends of the run.
 		for _, endZ in ipairs({ -6.4, 20.6 }) do
@@ -156,12 +172,9 @@ local function buildRefrigeration(ctx)
 	local xBack = -58.9
 	local zCenters = { -3.3, 2.3, 7.9, 13.5, 19.1 }
 
+	-- All five units run and are stocked: the store is open and maintained.
 	for i, z in ipairs(zCenters) do
-		local broken = (i == 5)
-		Props.fridgeUnit(fridges, "Fridge" .. i, xBack, z, 5.4, FY, PALETTES.dairy, ctx.rng, {
-			broken = broken,
-			fill = broken and 0.15 or 0.74,
-		})
+		Props.fridgeUnit(fridges, "Fridge" .. i, xBack, z, 5.4, FY, PALETTES.dairy, ctx.rng, { fill = 0.88 })
 	end
 
 	-- Long cold aisle mat in front of the fridges.
@@ -186,9 +199,13 @@ local function buildEntranceDetails(ctx)
 		Theme.decor(entrance, "ThresholdTile", Vector3.new(2.8, 0.03, 2.4), CFrame.new(-7.0 + i * 2.8, FY + 0.014, 32.8), i % 2 == 0 and C.FloorTileDark or C.Paper, M.Plastic)
 	end
 
-	-- Two shopping carts parked near the entrance.
+	-- Shopping carts and a stack of baskets parked near the entrance.
 	Props.shoppingCart(entrance, "Cart1", 10.4, 35.0, FY, 6)
 	Props.shoppingCart(entrance, "Cart2", 13.1, 35.2, FY, 3)
+	Props.shoppingCart(entrance, "Cart3", 15.9, 34.6, FY, 8)
+	for i = 0, 2 do
+		Theme.decor(entrance, "EntranceBasket", Vector3.new(1.8, 0.4, 2.4), CFrame.new(-9.2, FY + 0.22 + i * 0.3, 34.4), Color3.fromRGB(146, 44, 40), M.Plastic)
+	end
 
 	-- Promo pallet left of the doors.
 	Furniture.pallet(entrance, "PromoPallet", -12.6, 35.2, FY, ctx.rng, 4)
@@ -252,12 +269,13 @@ local function buildStructure(ctx)
 	Theme.decor(structure, "SprinklerPipeB", Vector3.new(114, 0.14, 0.14), CFrame.new(0, 15.05, 4), Color3.fromRGB(120, 46, 40), M.Metal)
 
 	-- Structural columns from floor to beams, with a base and a hazard stripe.
-	local columns = { { -52, 7 }, { 52, 7 }, { -52, 27 }, { 52, 27 }, { -10.5, 27 }, { 10.5, 27 }, { -31.5, 7 }, { 31.5, 7 } }
+	-- They stand in the open centre area and checkout front, never in an aisle lane.
+	local columns = { { -10.5, 7 }, { 10.5, 7 }, { -52, 27 }, { 52, 27 }, { -10.5, 27 }, { 10.5, 27 }, { -52, 33 }, { 52, 33 } }
 	for _, pos in ipairs(columns) do
 		local cx, cz = pos[1], pos[2]
 		Theme.solid(structure, "Column", Vector3.new(1.3, 15.65, 1.3), CFrame.new(cx, FY + 15.65 / 2, cz), C.InnerWall, M.Concrete)
 		Theme.solid(structure, "ColumnBase", Vector3.new(1.7, 0.5, 1.7), CFrame.new(cx, FY + 0.25, cz), C.Trim, M.Metal, { shadow = false })
-		Theme.decor(structure, "ColumnStripe", Vector3.new(1.34, 1.1, 1.34), CFrame.new(cx, FY + 1.05, cz), C.HazardYellow, M.Plastic)
+		Theme.decor(structure, "ColumnStripe", Vector3.new(1.38, 1.1, 1.38), CFrame.new(cx, FY + 1.05, cz), C.HazardYellow, M.Plastic)
 	end
 
 	-- Baseboards along the walls of the sales floor.
@@ -271,6 +289,26 @@ local function buildStructure(ctx)
 	Theme.decor(structure, "BaseDividerB", Vector3.new(36, baseH, baseT), CFrame.new(-19, by, -8.86), C.Trim, M.Plastic)
 	Theme.decor(structure, "BaseDividerC", Vector3.new(37, baseH, baseT), CFrame.new(23.5, by, -8.86), C.Trim, M.Plastic)
 	Theme.decor(structure, "BaseDividerD", Vector3.new(5, baseH, baseT), CFrame.new(56.5, by, -8.86), C.Trim, M.Plastic)
+
+	-- Suspended ceiling panels between the beams, in two close shades.
+	local cellX = { -59, -52, -31.5, -10.5, 10.5, 31.5, 52, 59 }
+	local cellZ = { -9, 7, 17, 27, 37, 39 }
+	for cx = 1, #cellX - 1 do
+		for cz = 1, #cellZ - 1 do
+			local x1, x2 = cellX[cx], cellX[cx + 1]
+			local z1, z2 = cellZ[cz], cellZ[cz + 1]
+			local shade = ((cx + cz) % 2 == 0) and C.CeilingTile or C.CeilingTileShade
+			Theme.decor(structure, "CeilingPanel", Vector3.new((x2 - x1) - 0.5, 0.08, (z2 - z1) - 0.5), CFrame.new((x1 + x2) / 2, 15.9, (z1 + z2) / 2), shade, M.Plastic)
+		end
+	end
+
+	-- Subtle floor tile seams so the big floor reads as tiled.
+	for _, sz in ipairs({ 7, 17, 27 }) do
+		Theme.decor(structure, "FloorSeamX", Vector3.new(118, 0.012, 0.08), CFrame.new(0, FY + 0.006, sz), C.FloorTileDark, M.Plastic)
+	end
+	for _, sx in ipairs({ -31.5, -10.5, 10.5, 31.5 }) do
+		Theme.decor(structure, "FloorSeamZ", Vector3.new(0.08, 0.012, 48), CFrame.new(sx, FY + 0.006, 15), C.FloorTileDark, M.Plastic)
+	end
 end
 
 local function buildLights(ctx)
