@@ -3,6 +3,10 @@
 	Builds the whole NIGHT SHIFT supermarket from code and puts it in
 	Workspace.NightShiftMap. Call MapBuilder.build() once at server start.
 
+	If Workspace already holds a saved NightShiftMap folder (copied from a map
+	file in Studio and saved in the place), the code keeps it and does not build
+a new map. This lets you edit the map by hand in Studio.
+
 	Folder layout under Workspace.NightShiftMap:
 	  Structure   floors, walls, ceiling, office window, door frames
 	  SalesFloor  Checkout, Aisles, Refrigeration, EntranceDetails
@@ -75,8 +79,40 @@ local function countParts(root: Instance): number
 	return count
 end
 
+-- Finds the sliding door panels inside an existing saved map.
+local function findDoorHandles(root: Instance)
+	local doors = root:FindFirstChild("Doors")
+	if not doors then
+		return nil
+	end
+	local left = doors:FindFirstChild("SlidingDoorLeft")
+	local right = doors:FindFirstChild("SlidingDoorRight")
+	if not (left and right and left:IsA("BasePart") and right:IsA("BasePart")) then
+		return nil
+	end
+	local slide = 8.05
+	return {
+		panels = { left, right },
+		closed = { left.CFrame, right.CFrame },
+		open = { left.CFrame + Vector3.new(-slide, 0, 0), right.CFrame + Vector3.new(slide, 0, 0) },
+	}
+end
+
 -- Builds the map and returns the root folder.
+-- If a saved NightShiftMap folder is already in Workspace (made in Studio and
+-- saved in the place), the code keeps it and does not build a new one.
 function MapBuilder.build()
+	local existing = Workspace:FindFirstChild(MapBuilder.ROOT_NAME)
+	if existing and existing:IsA("Folder") and countParts(existing) > 100 then
+		local handles = findDoorHandles(existing)
+		if handles then
+			Exterior.startDoors(handles)
+		end
+		Atmosphere.apply()
+		Theme.log(string.format("Using saved map in Workspace (%d parts). Map code did not rebuild it.", countParts(existing)))
+		return existing
+	end
+
 	local old = Workspace:FindFirstChild(MapBuilder.ROOT_NAME)
 	if old then
 		old:Destroy()
